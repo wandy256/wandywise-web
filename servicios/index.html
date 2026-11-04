@@ -49,6 +49,11 @@
     <a class="btn dark" href="https://pagos.wandywise.com">Ir al portal de pagos →</a>
   </div>
 
+  <div class="client-box" style="margin-bottom:24px;gap:24px;align-items:center">
+    <img src="/img/marca/wise-medical-kids.webp" alt="Wise Medical Kids" width="110" height="110" style="object-fit:contain">
+    <p><b>Nuevo: Wanyi Asist</b>Tu secretaria y tu consultorio, conectados. Gestiona pacientes, citas, llegadas y cobros desde Android.</p>
+    <a class="btn dark" href="/wanyi-asist/">Conocer el servicio →</a>
+  </div>
   <div class="shop">
     <div>
       <section class="panel" aria-labelledby="h-cat" id="catalogo">
@@ -173,6 +178,11 @@ const CATS = [
   {k:"instalacion", n:"Instalación y configuración", d:"Pago único por licencia: instalación, personalización y carga inicial. Se cobra aparte de la membresía.", t:"unico"},
   {k:"implementacion_wmk", n:"Saldo de implementación", d:"Abono al saldo pendiente de la implementación de tu sistema. Escribe el monto acordado.", t:"abierto"}
  ]},
+ {id:"asist", nombre:"Wanyi Asist", nota:"Secretaría móvil para clientes Wise. Precios finales con impuestos incluidos; sin descuentos por anticipado. La vinculación del consultorio se coordina con soporte después de contratar.", items:[
+  {k:"wanyi_asist", n:"Wanyi Asist · Secretaría móvil", d:"Pacientes, citas, orden de llegada y cobros sincronizados. Incluye una secretaria, hasta dos dispositivos y una computadora principal. Servicio adicional al sistema de escritorio.", t:"mes"},
+  {k:"wanyi_asist_configuracion", n:"Wanyi Asist · Configuración inicial", d:"Configuración, vinculación y capacitación inicial. Pago único.", t:"unico"},
+  {k:"wanyi_asist_usuario", n:"Wanyi Asist · Secretaria adicional", d:"Mensualidad por un usuario adicional del mismo especialista. Para varios usuarios, solicita la cantidad a soporte. Requiere el servicio Wanyi Asist.", t:"mes"}
+ ]},
  {id:"web", nombre:"Sitio web", nota:"La implementación se paga 50 % al iniciar y 50 % antes de la entrega. La administración mensual inicia 30 días después de publicar.", items:[
   {k:"web_esencial_impl", n:"Sitio Web Esencial · Implementación", d:"Inicio, biografía, formación, especialidades, servicios y contacto. Adaptable a móvil, SSL y SEO básico.", t:"mitad"},
   {k:"web_esencial_mes", n:"Sitio Web Esencial · Administración", d:"Actualizaciones, respaldos, seguridad y 1 actualización de contenido al mes.", t:"mes"},
@@ -204,7 +214,7 @@ const PAPEL_ITEMS = [
 const BYKEY = {}; CATS.forEach(c=>c.items.forEach(i=>BYKEY[i.k]=i)); PAPEL_ITEMS.forEach(i=>BYKEY[i.k]=i);
 
 let PRECIOS = null, MISC = 20, TOKEN = leer("wwhs_precios"), tab = "sistema", cart = [], leadId = leer("wwhs_solicitud");
-tab = ({"#redes":"redes","#web":"web","#paquetes":"paquetes"})[location.hash] || tab;
+tab = ({"#asist":"asist","#redes":"redes","#web":"web","#paquetes":"paquetes"})[location.hash] || tab;
 
 const disponible = it => it.t === "misc" || it.t === "abierto" || (PRECIOS && PRECIOS[it.k]);
 function pct(it,m){ const p=PRECIOS?.[it.k]; if(!p||it.t!=="mes") return 0; if(m>=12) return p.a||0; if(m>=6) return p.s||0; return 0; }
@@ -234,7 +244,7 @@ function renderTabs(){
     if(it.perm) tags.push(`<span class="c">Permanencia ${it.perm} meses</span>`);
     let price;
     if(!PRECIOS){
-      if(it.t==="mes") tags.push(`<span>Descuento por pago semestral o anual</span>`);
+      if(it.t==="mes" && !it.k.startsWith("wanyi_asist")) tags.push(`<span>Descuento por pago semestral o anual</span>`);
       price = `<small>${it.t==="mes"?"Mensual":it.t==="abierto"?"Monto acordado":"Pago único"}</small><a class="add" href="#precios" style="text-decoration:none;color:inherit">Ver precio</a>`;
     } else {
       const P = PRECIOS[it.k];
