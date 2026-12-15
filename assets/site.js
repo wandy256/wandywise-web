@@ -3,37 +3,7 @@ const WA = "18283786106";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// Menú móvil
-const mb = $(".menu-btn"), nav = $(".nav");
-if (mb && nav) {
-  mb.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    mb.setAttribute("aria-expanded", open);
-  });
-  $$("a", nav).forEach(a => a.addEventListener("click", () => { nav.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); }));
-}
 const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
-
-// Galerías con lista de módulos
-$$("[data-gallery]").forEach(g => {
-  const items = JSON.parse(g.querySelector("script[type='application/json']").textContent);
-  const img = $(".view img", g), h = $(".cap h3", g), p = $(".cap p", g), c = $(".cap .count", g);
-  const btns = $$("ol button", g);
-  let i = 0, timer = null;
-  const show = n => {
-    i = (n + items.length) % items.length;
-    const it = items[i];
-    img.src = it.src; img.alt = it.alt || it.t; h.textContent = it.t; p.textContent = it.d;
-    if (c) c.textContent = String(i + 1).padStart(2, "0") + " / " + String(items.length).padStart(2, "0");
-    btns.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-  };
-  btns.forEach((b, k) => b.addEventListener("click", () => { show(k); stop(); }));
-  $$("[data-dir]", g).forEach(b => b.addEventListener("click", () => { show(i + (+b.dataset.dir)); stop(); }));
-  const auto = g.dataset.auto && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
-  if (auto) timer = setInterval(() => show(i + 1), +g.dataset.auto);
-  show(0);
-});
 
 // Formularios que terminan en WhatsApp
 function abrirWA(texto) {
@@ -89,19 +59,6 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   io.unobserve(e.target);
 }), { threshold: 0.25 });
 $$("[data-anim]").forEach(el => io.observe(el));
-
-// Selector Kids / GynCare del panel de inicio
-$$("[data-switch]").forEach(g => {
-  const mock = $(g.dataset.switch);
-  $$("button", g).forEach(b => b.addEventListener("click", () => {
-    $$("button", g).forEach(x => x.setAttribute("aria-pressed", x === b));
-    const gyn = b.dataset.v === "gyn";
-    mock.classList.toggle("gyn", gyn);
-    $$("[data-kids]", mock).forEach(n => n.textContent = gyn ? n.dataset.gyn : n.dataset.kids);
-    mock.classList.remove("in-view"); void mock.offsetWidth;
-    requestAnimationFrame(() => { mock.classList.add("in-view"); $$("[data-count]", mock).forEach(contar); });
-  }));
-});
 
 // Carruseles automáticos y fluidos
 //   data-carousel="marquee" data-speed="px/seg"  → desplazamiento continuo
@@ -197,7 +154,7 @@ $$("[data-carousel]").forEach(c => {
 
 // Contador de visitas (suma una vez por sesión del navegador)
 (async () => {
-  const el = $("#visitas"); if (!el) return;
+  const el = $("#visitas"); if (!el || ["localhost","127.0.0.1",""].includes(location.hostname)) return;
   let nueva = true;
   try { nueva = !sessionStorage.getItem("wwhs_visita"); sessionStorage.setItem("wwhs_visita", "1"); } catch (_) {}
   try { const { total } = await api("visita", { nueva }); el.textContent = Number(total).toLocaleString("es-DO"); el.closest(".visits").hidden = false; } catch (_) {}
@@ -255,19 +212,6 @@ if (val) {
   const top = $("#top"); if (!top) return;
   const f = () => top.classList.toggle("solid", scrollY > 30);
   addEventListener("scroll", f, { passive: true }); f();
-})();
-// Parallax de la portada con el mouse
-(() => {
-  const art = $("[data-parallax]"); if (!art || reduce) return;
-  let raf = 0;
-  addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse") return;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
-      art.style.setProperty("--mx", (e.clientX / innerWidth - .5).toFixed(3));
-      art.style.setProperty("--my", (e.clientY / innerHeight - .5).toFixed(3));
-    });
-  });
 })();
 // Aparición de secciones y mosaico al entrar en pantalla
 const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in-view"); io2.unobserve(e.target); } }), { threshold: 0.04, rootMargin: "0px 0px -8% 0px" });
@@ -351,7 +295,7 @@ $$("section.block, .explore").forEach(el => io2.observe(el));
   const pintar = () => {
     const claro = html.dataset.theme === "light";
     document.querySelectorAll(".theme-btn").forEach((b) => b.setAttribute("aria-label", claro ? "Cambiar a tema oscuro" : "Cambiar a tema claro"));
-    if (meta) meta.content = claro ? "#ffffff" : "#06182f";
+    if (meta) meta.content = claro ? "#ffffff" : "#06090e";
   };
   pintar();
   document.addEventListener("click", (e) => {
